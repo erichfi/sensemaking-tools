@@ -62,7 +62,7 @@ WAIT_BETWEEN_SUCCESSFUL_CALLS_SECONDS = 0.1
 # How long in seconds to wait between failed LLM calls.
 FAIL_RETRY_DELAY_SECONDS = 60
 # Maximum number of concurrent API calls. By default Genai limits to 10.
-MAX_CONCURRENT_CALLS = 100
+MAX_CONCURRENT_CALLS = 5
 # Maximum delay in seconds for any retry attempt (1 hour).
 MAX_RETRY_DELAY_SECONDS = 3600
 # Timeout in seconds for API calls. Default Gemini timeout is 10 minutes.
@@ -100,15 +100,12 @@ class GenaiModel:
       max_llm_retries: Override for maximum LLM retries.
       stats_log_file: Path to a file where exhausted retries will be logged.
     """
-    if not gemini_api_key:
-      gemini_api_key = os.getenv("GEMINI_API_KEY")
-    if not gemini_api_key:
-      raise ValueError(
-          "Google API key not provided and GEMINI_API_KEY environment variable"
-          " is not set."
-      )
-
-    self.client = genai.Client(api_key=gemini_api_key)
+    project = os.getenv("GOOGLE_CLOUD_PROJECT")
+    self.client = genai.Client(
+        vertexai=True,
+        project=project,
+        location="europe-west4",
+    )
     self.model = model_name
     self.safety_settings = (
         [

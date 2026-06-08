@@ -194,7 +194,7 @@ def _set_topics_on_csv_rows(
           f"Statement ID {categorized_statement.id} has no quotes, skipping"
           " output for this statement."
       )
-      raise ValueError("Quotes cannot be empty")
+      continue
 
     base_row_data = original_rows_map.get(statement_id, {})
     new_row = base_row_data.copy()
